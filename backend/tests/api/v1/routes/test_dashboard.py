@@ -7,6 +7,9 @@ from app.core.config import settings
 
 BASE = f"{settings.API_PREFIX}/v1/dashboard"
 
+# 시드 기준 시각(conftest.FIXED_NOW)으로 "오늘", "이번 달"을 계산하게 한다
+pytestmark = pytest.mark.usefixtures("fixed_now")
+
 
 def get_data(client: TestClient, path: str) -> Any:
     """성공 응답 틀을 확인하고 data 만 꺼낸다."""
@@ -84,3 +87,31 @@ def test_todo_urgent_defaults_to_false(client: TestClient) -> None:
     items = {i["key"]: i for i in get_data(client, "todos")["items"]}
     assert items["pending-orders"]["urgent"] is True
     assert items["low-stock"]["urgent"] is False
+
+
+def test_todo_counts(client: TestClient) -> None:
+    data = get_data(client, "todos")
+    counts = {i["key"]: i["count"] for i in data["items"]}
+    assert counts == {
+        "pending-orders": 12,
+        "refunds": 2,
+        "low-stock": 3,
+        "inquiries": 5,
+    }
+    assert data["doneToday"] == 23
+
+
+def test_today_revenue(client: TestClient) -> None:
+    # [오늘 0시, now) vs [어제 0시, 어제 같은 시각)
+    assert get_data(client, "today-revenue") == {
+        "today": 4_120_000,
+        "yesterdaySameTime": 3_810_000,
+    }
+
+
+def test_revenue_trend_months_follow_now(client: TestClient) -> None:
+    data = get_data(client, "revenue-trend")
+    assert data["months"][0] == "10월"
+    assert data["months"][-1] == "9월"
+    assert data["revenue"][-1] == 128_450_000
+    assert data["lastYearSameMonthRevenue"] == 104_300_000
