@@ -106,3 +106,5 @@ lib/mock-data.ts (API_URL 없을 때)      ┴→  lib/api.ts (request<T>)  → 
 - 문서: `docs/0 DOCKER-PLAN.md`(도커·모노레포), `docs/1 PROJECT-PLAN.md`(초기 설계), `docs/2 BACKEND-PLAN.md`(백엔드 계획·규칙), `docs/3 REALTIME-PLAN.md`(알림·실시간 검토).
 - `.sh` 파일은 `.gitattributes` 로 LF 고정 (CRLF 면 컨테이너에서 실행 안 됨).
 - FastAPI 공식 스킬은 `.claude/skills/fastapi/` 에 있다. 백엔드 코드는 이 스킬 규칙(Annotated, 반환 타입, 기본 `def`)을 따른다.
+- 백엔드 ruff 는 자동 강제된다: Claude 편집은 `.claude/hooks/ruff.sh`(PostToolUse 훅), 커밋은 `.pre-commit-config.yaml`.
+  pre-commit 은 PC 마다 한 번 `cd backend && uv run pre-commit install` 해야 동작한다.

@@ -16,6 +16,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "ipykernel>=7.4.0",
+    "pre-commit>=4.7.0",
     "pytest>=9.1.1",
     "ruff>=0.17.1",
     "ty>=0.0.89",
@@ -56,3 +57,5 @@ ignore = [
 [tool.ruff.lint.isort]
 # 마이그레이션 폴더 이름이 alembic/ 이라 ruff 가 alembic 패키지를 우리 코드로 착각하지 않게
 known-third-party = ["alembic"]
+# 저장소 루트에서 실행해도(pre-commit) app 을 우리 코드로 인식하게
+known-first-party = ["app"]

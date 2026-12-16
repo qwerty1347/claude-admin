@@ -1,0 +1,19 @@
+# 커밋 전에 backend 파이썬 코드를 ruff 로 검사·정리한다.
+# 처음 한 번(PC 마다): cd backend && uv run pre-commit install
+# 수동 전체 실행:      cd backend && uv run pre-commit run --all-files
+# ruff 는 backend venv 의 것을 쓴다 (버전은 backend/pyproject.toml 을 따름, 외부 다운로드 없음)
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check --fix
+        entry: uv run --project backend ruff check --fix --config backend/pyproject.toml
+        language: system
+        types: [python]
+        files: ^backend/
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --project backend ruff format --config backend/pyproject.toml
+        language: system
+        types: [python]
+        files: ^backend/
