@@ -3,7 +3,7 @@
 도메인별 파일로 나누고, 여기서 다시 내보내 `from app.schemas import Kpi` 처럼 쓴다.
 """
 
-from app.schemas.common import ApiError, ApiResponse, CamelModel, FieldError
+from app.schemas.common import ApiError, ApiResponse, CamelModel, FieldError, Page
 from app.schemas.dashboard import (
     CategoryShare,
     ComparePeriod,
@@ -30,6 +30,7 @@ __all__ = [
     "Kpi",
     "KpiComparison",
     "OrderStatus",
+    "Page",
     "RecentOrder",
     "RevenueTrend",
     "TodayRevenue",

@@ -38,6 +38,14 @@ class ApiResponse[T](CamelModel):
     data: T
 
 
+class Page[T](CamelModel):
+    """목록 응답의 data: {"total": 42, "items": [...]}. 목록 API 는 모두 ApiResponse[Page[T]] 로 쓴다."""
+
+    total: int
+    """offset·limit 과 무관한 전체 개수"""
+    items: list[T]
+
+
 class FieldError(CamelModel):
     field: str
     """오류 위치. 예: query.page, body.items.0.name"""
