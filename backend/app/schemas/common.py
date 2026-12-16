@@ -1,8 +1,18 @@
 """모든 API 가 공유하는 스키마: camelCase 베이스, 공통 응답 틀."""
 
+from datetime import datetime
+from typing import Annotated
+
 from fastapi import status
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, PlainSerializer
 from pydantic.alias_generators import to_camel
+
+# 응답 JSON 에서 "Y-m-d H:i:s" 로 내보내는 시각. DB 에서 읽은 값은 이미 KST 라 형식만 바꾼다.
+# (DB 컬럼 타입 app.core.db.KSTDateTime 과는 다른 것)
+KSTDateTimeStr = Annotated[
+    datetime,
+    PlainSerializer(lambda v: v.strftime("%Y-%m-%d %H:%M:%S"), return_type=str),
+]
 
 
 class CamelModel(BaseModel):

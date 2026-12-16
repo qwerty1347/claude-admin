@@ -2,9 +2,7 @@
 
 from typing import Literal
 
-from pydantic import AwareDatetime
-
-from app.schemas.common import CamelModel
+from app.schemas.common import CamelModel, KSTDateTimeStr
 
 ComparePeriod = Literal["day", "week", "month"]
 
@@ -64,8 +62,8 @@ class RecentOrder(CamelModel):
     customer: str
     amount: int
     status: OrderStatus
-    ordered_at: AwareDatetime
-    """타임존 포함 시각. JSON: 2026-09-30T13:42:00+09:00"""
+    ordered_at: KSTDateTimeStr
+    """KST 시각. JSON: "2026-09-30 13:42:00" (Y-m-d H:i:s, 오프셋 없음)"""
 
 
 class TodoItem(CamelModel):

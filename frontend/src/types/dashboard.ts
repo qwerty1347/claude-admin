@@ -52,7 +52,7 @@ export type Order = {
   customer: string;
   amount: number;
   status: OrderStatus;
-  /** ISO 8601, 타임존 포함. 예: "2026-09-30T13:42:00+09:00" (표시는 formatTime) */
+  /** KST "Y-m-d H:i:s". 예: "2026-09-30 13:42:00" (표시는 formatTime) */
   orderedAt: string;
 };
 

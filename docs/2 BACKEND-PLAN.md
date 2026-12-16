@@ -106,13 +106,14 @@ backend/
   - 컬럼은 `DATETIME`이에요. `TIMESTAMP`는 세션 시간대에 따라 값이 바뀌어 보이고 2038년 한계가 있어서 쓰지 않아요.
   - `DATETIME`에는 시간대 정보가 저장되지 않아요.
     - 저장할 때는 KST aware datetime에서 tzinfo를 떼서 넣어요.
-    - 읽을 때는 `settings.tz`를 다시 붙여서 `AwareDatetime`(`+09:00`)으로 응답해요.
+    - 읽을 때는 `settings.tz`를 다시 붙여요 (파이썬 안에서는 `+09:00` aware datetime).
     - SQLAlchemy `TypeDecorator`를 하나 만들어 이 변환을 한 곳에서 해요.
   - 한국은 서머타임이 없어서 KST 저장으로 시간이 겹치거나 비는 문제가 없어요. 해외 사용자나 서버가 생기면 UTC 저장을 다시 검토해요.
 - Windows는 OS 타임존 DB가 없어서 `tzdata` 패키지가 필수예요. 없으면 `ZoneInfoNotFoundError`가 나요.
-- `RecentOrder.ordered_at`은 `AwareDatetime`으로 받고, JSON에는 `"2026-09-30T13:42:00+09:00"`로 내려가요.
-  - 프론트 `RecentOrders.tsx`의 `orderedAt.split(" ")`가 깨지므로, `format.ts`에 `formatTime(iso)`
-    (`Intl.DateTimeFormat`, `timeZone: "Asia/Seoul"`)를 추가하고 `mock-data.ts`의 `orderedAt`도 ISO로 바꿔요.
+- API 응답의 시각은 KST `"Y-m-d H:i:s"`예요 (2026-12-16 결정). 예: `"2026-09-30 13:42:00"`, 오프셋 없음.
+  - 스키마 타입은 `datetime`으로 두고 `field_serializer`로 `strftime("%Y-%m-%d %H:%M:%S")` 해요 (`RecentOrder.ordered_at`).
+  - 프론트 `format.ts`의 `formatTime`은 `new Date()`를 쓰지 않고 `slice(11, 16)`로 "13:42"를 잘라요.
+    이 형식은 표준 ISO가 아니라 브라우저마다 `new Date()` 해석이 달라요.
 
 ## DB 접근 (SQLAlchemy 2, 비동기 + 동기) — DB 도입 때 적용
 MySQL 9.7 (`0 DOCKER-PLAN.md`). 같은 모델로 비동기 세션과 동기 세션을 둘 다 써요.

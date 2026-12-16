@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Any
 
 import pytest
@@ -79,8 +80,10 @@ def test_hourly_traffic_shape(client: TestClient) -> None:
 
 def test_ordered_at_is_seoul_time(client: TestClient) -> None:
     orders = get_data(client, "recent-orders")
-    assert orders[0]["orderedAt"] == "2026-09-30T13:42:00+09:00"
-    assert all(o["orderedAt"].endswith("+09:00") for o in orders)
+    assert orders[0]["orderedAt"] == "2026-09-30 13:42:00"
+    assert all(
+        datetime.strptime(o["orderedAt"], "%Y-%m-%d %H:%M:%S") for o in orders
+    )
 
 
 def test_todo_urgent_defaults_to_false(client: TestClient) -> None:
