@@ -8,9 +8,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 한국어 관리자(Admin) 대시보드. 저장소 하나에 두 프로젝트가 있는 모노레포다.
 - `frontend/`: Next.js 16 (App Router, Turbopack) + React 19 + TypeScript + Tailwind CSS v4 + ECharts 6
-- `backend/`: FastAPI (Python 3.12, uv). 아직 DB 없이 mock 데이터를 API로 내려준다. 계획·규칙은 `docs/2 BACKEND-PLAN.md`
+- `backend/`: FastAPI (Python 3.12, uv) + MySQL·SQLAlchemy(비동기·동기). 계획·규칙은 `docs/2 BACKEND-PLAN.md`,
+  DB 는 `docs/3 DATABASE-PLAN.md`. 백엔드 코드 규칙 요약은 `backend/CLAUDE.md`
 - 도커: 루트 `compose.yaml`(include)로 nextjs·fastapi·mysql 컨테이너를 한 번에 띄운다. 각 폴더의 compose 로 따로도 띄울 수 있다. 상세는 `docs/0 DOCKER-PLAN.md`
 - 아래 경로 중 `src/...`, `app/...`(프론트) 는 `frontend/` 기준이다.
+
+### 개발 방향
+
+- **실무형**: 실제 서비스에서 쓰는 관례·구조를 따른다. 예제용으로 단순화하거나 임시방편으로 때우지 않는다.
+- **공통 모듈**: 다른 프로젝트가 그대로 복사해 쓰는 템플릿이다.
+  - 새 코드는 이 프로젝트 전용 값·이름을 하드코딩하지 않는다 (설정은 `app/core/config.py`·`.env`).
+  - 여러 곳에서 쓸 것은 공용 위치에 한 번만 둔다 (예: 응답 타입 `app/schemas/common.py`, 시각 `app/core/clock.py`).
+  - 규칙·강제 장치(훅, pre-commit, 테스트)는 저장소 안에 둬서 복사하면 같이 따라가게 한다.
+    도구로 검사할 수 있는 것은 문서 대신 도구로 강제한다.
 
 ## 명령어
 
@@ -103,7 +113,7 @@ lib/mock-data.ts (API_URL 없을 때)      ┴→  lib/api.ts (request<T>)  → 
   건드려, **Playwright로 페이지를 열어 둔 채 소스를 수정하면 Fast Refresh가 무한 반복**된다.
   소스 수정 전 `browser_close`, 확인할 때만 다시 연다. ECharts는 그려지기까지 시간이 걸리므로 스크린샷 전 1~2초 대기.
 - 개발 서버가 이미 3001 포트에서 떠 있으면 두 번째 `next dev` 는 바로 종료된다 (기존 서버를 쓰면 됨).
-- 문서: `docs/0 DOCKER-PLAN.md`(도커·모노레포), `docs/1 PROJECT-PLAN.md`(초기 설계), `docs/2 BACKEND-PLAN.md`(백엔드 계획·규칙), `docs/3 REALTIME-PLAN.md`(알림·실시간 검토).
+- 문서: `docs/0 DOCKER-PLAN.md`(도커·모노레포), `docs/1 PROJECT-PLAN.md`(초기 설계), `docs/2 BACKEND-PLAN.md`(백엔드 계획·규칙), `docs/3 DATABASE-PLAN.md`(DB), `docs/4 REALTIME-PLAN.md`(알림·실시간 검토).
 - `.sh` 파일은 `.gitattributes` 로 LF 고정 (CRLF 면 컨테이너에서 실행 안 됨).
 - FastAPI 공식 스킬은 `.claude/skills/fastapi/` 에 있다. 백엔드 코드는 이 스킬 규칙(Annotated, 반환 타입, 기본 `def`)을 따른다.
 - 백엔드 ruff 는 자동 강제된다: Claude 편집은 `.claude/hooks/ruff.sh`(PostToolUse 훅), 커밋은 `.pre-commit-config.yaml`.
